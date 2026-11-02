@@ -12,6 +12,12 @@ vim.keymap.set('n', '<leader>fS', builtin.spell_suggest, { desc = "Spell suggest
 local actions = require "telescope.actions"
 require("telescope").setup {
   pickers = {
+    find_files = {
+      hidden = true,
+    },
+    live_grep = {
+      additional_args = { "--hidden", "--glob", "!.git" },
+    },
     buffers = {
       mappings = {
         n = {

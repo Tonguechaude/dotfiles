@@ -16,10 +16,15 @@ require("mason-lspconfig").setup({
     "typos_lsp",
     "yamlls",
     "zls",
+    "arduino_language_server",
+    "tombi",
+    "jdtls",
+    -- rust_analyzer est géré par rustaceanvim, NE PAS l'ajouter ici
     -- puppet-editor-services est géré manuellement ci-dessous
   },
   handlers = {
     function(server_name)
+      -- rustaceanvim gère rust_analyzer
       if server_name == "rust_analyzer" then return end
       vim.lsp.enable(server_name)
     end,
@@ -39,6 +44,18 @@ vim.lsp.config("lua_ls", {
 vim.lsp.config("typos_lsp", {
   init_options = {
     diagnosticSeverity = "Hint",
+  },
+  -- typos_lsp n'a pas de dictionnaire français : en mode fr (<leader>mf) on
+  -- jette ses diagnostics à l'arrivée. Il faut les sortir du cache, pas
+  -- seulement masquer l'affichage, sinon `ge` et `gl` les lisent encore.
+  -- Le client reste attaché pour garder les mappings LSP du buffer.
+  handlers = {
+    ["textDocument/publishDiagnostics"] = function(err, result, ctx)
+      if result and require("core.lang").suppress_typos() then
+        result.diagnostics = {}
+      end
+      return vim.lsp.handlers["textDocument/publishDiagnostics"](err, result, ctx)
+    end,
   },
 })
 
@@ -73,15 +90,33 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
--- Configuration Puppet LSP
+-- Configuration Puppet LSP (openvox-editor-services)
+-- Lancé via bundle depuis le dépôt cloné : les gems sont installées dans le
+-- projet (.bundle/config -> BUNDLE_PATH=vendor/bundle), donc `bundle exec` doit
+-- tourner AVEC le cwd du projet. Neovim lance le cmd avec le cwd du fichier
+-- édité, on force donc un `cd` dans le projet avant l'exec.
+-- => si tu clones le dépôt ailleurs, change UNIQUEMENT la ligne ci-dessous.
+local openvox_editor_services = "/opt/openvox-editor-services"
+
+-- Modulepath : où le serveur va chercher TOUS les modules (stdlib, apache, ...).
+-- On surcharge $basemodulepath de Puppet vers les modules déployés par onceover.
+-- Comme le environment.conf du control-repo interpole `$basemodulepath`
+-- (modulepath = modules:$basemodulepath), tous les modules deviennent visibles
+-- même en éditant depuis la racine du control-repo. Sur un module isolé (sans
+-- environment.conf), le modulepath par défaut = $basemodulepath -> ça marche aussi.
+-- => change ce chemin si tu redéploies ailleurs.
+local basemodulepath =
+  "/home/tongue/Dev/Puppet/controlrepo/.onceover/etc/puppetlabs/code/environments/production/modules"
+
 vim.lsp.config.puppet = {
   cmd = {
-    "puppet-languageserver",
-    "--stdio",
-    "--puppet-settings=--moduledir,./spec/fixtures/modules",
+    "sh",
+    "-c",
+    "cd " .. openvox_editor_services .. " && exec bundle exec ruby ./openvox-languageserver --stdio"
+      .. " --puppet-settings=--basemodulepath," .. basemodulepath,
   },
   filetypes = { "puppet" },
-  root_markers = { ".git", "manifests", "metadata.json" },
+  root_markers = { "metadata.json", ".fixtures.yml", "Puppetfile", "manifests", ".git" },
   settings = {
     puppet = {
       validate = true,
@@ -93,9 +128,4 @@ vim.lsp.config.puppet = {
   },
 }
 
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "puppet",
-  callback = function()
-    vim.lsp.enable("puppet")
-  end,
-})
+vim.lsp.enable("puppet")

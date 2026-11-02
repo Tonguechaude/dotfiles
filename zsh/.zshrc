@@ -8,7 +8,7 @@ fi
 # Load auto-completions
 autoload -Uz compinit && compinit
 
-export PATH="$HOME/.cargo/bin:$HOME/.rbenv/shims:$HOME/.rbenv/bin:$HOME/.nvm/versions/node/v22.14.0/bin:$HOME/.local/share/zinit/polaris/bin:$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/opt/puppet-editor-services:/opt/puppetlabs/bin:$HOME/.local/share/bob/nvim-bin"
+export PATH="$HOME/.cargo/bin:$HOME/.rbenv/shims:$HOME/.rbenv/bin:$HOME/.nvm/versions/node/v22.14.0/bin:$HOME/.local/share/zinit/polaris/bin:$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/opt/puppet-editor-services:/opt/puppetlabs/bin:$HOME/.local/share/bob/nvim-bin:/opt/jig/"
 
 # Langue d'affichage : français
 export LANG=fr_FR.UTF-8
@@ -108,15 +108,16 @@ alias grep='grep --color=always'
 
 alias cbonsai='cbonsai -l -i -w 1'
 
-alias plane='cd ~/Documents/Dev/Plane/plane-selfhost; ./setup.sh'
+# alias plane='cd ~/Documents/Dev/Plane/plane-selfhost; ./setup.sh'
 
 ## Setup bat (better than cat)
 export BAT_THEME="base16"
 alias bat='bat --paging=never'
 
 alias reload="exec zsh"
-alias rgba="asusctl aura-power keyboard -a"
-alias rgbo="asusctl aura-power keyboard -s"
+# alias rgba="asusctl aura-power keyboard -a"
+# alias rgbo="asusctl aura-power keyboard -s"
+
 
 # Shell integrations
 source <(fzf --zsh)
@@ -142,3 +143,5 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 source <(COMPLETE=zsh /home/echallias/.cargo/bin/adk completions zsh)
+
+genpwd() { LC_ALL=C tr -dc 'A-Za-z0-9!@#$%^&*()-_=+[]{}|;:,.<>?' </dev/urandom | head -c "${1:-20}" && echo; }

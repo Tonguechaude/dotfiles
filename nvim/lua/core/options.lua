@@ -9,8 +9,8 @@ vim.opt.cursorline = true
 vim.opt.autoread = true
 
 -- use spaces for tabs and whatnot
-vim.opt.tabstop = 2
-vim.opt.shiftwidth = 2
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
 vim.opt.shiftround = true
 vim.opt.expandtab = true
 
@@ -25,14 +25,21 @@ vim.opt.relativenumber = true
 -- scroll before reaching edge of screen
 vim.opt.scrolloff = 8
 
+-- langue du correcteur (bascule fr/en : <leader>mf, cf. core/lang.lua)
+vim.opt.spelllang = "en"
+
+-- colonne de signes fixe (évite le "tremblement" horizontal quand
+-- gitsigns/diagnostics apparaissent/disparaissent ligne par ligne)
+vim.opt.signcolumn = "yes"
+
 -- Color the colum to the right of the limit
 vim.opt.colorcolumn = "+1"
 
 -- Add borders to floats by default
 vim.o.winborder = 'rounded'
 
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
-  pattern = { "*.md", "*.mdx", "*.rst", "*/COMMIT_EDITMSG" },
+vim.api.nvim_create_autocmd({"BufEnter", "BufWinEnter"}, {
+  pattern = {"*.md", "*.mdx", "*.rst", "*/COMMIT_EDITMSG"},
   callback = function()
     vim.opt.spell = true
   end
@@ -46,13 +53,7 @@ vim.opt.updatetime = 50
 
 -- show trailing whitespace
 vim.opt.list = true
-vim.opt.listchars = {
-  tab = '╞ ',
-  trail = '●',
-  extends = '…',
-  precedes = '…'
-}
-
-vim.deprecate = function() end
-
-vim.opt.clipboard = "unnamedplus"
+vim.opt.listchars = { tab = '╞ ',
+                      trail = '●',
+                      extends = '…',
+                      precedes = '…' }
