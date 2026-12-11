@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -94,7 +94,7 @@ local plugins = {
   'numToStr/Comment.nvim',
   'tpope/vim-sleuth',
   'ethanholz/nvim-lastplace',
-  'norcalli/nvim-colorizer.lua',
+  'catgoose/nvim-colorizer.lua', -- fork maintenu (norcalli utilise vim.tbl_flatten, supprimé en 0.13)
   'mbbill/undotree',
   { 'akinsho/toggleterm.nvim', version = "*" },
   { 'echasnovski/mini.nvim', version = false },
@@ -127,7 +127,7 @@ local plugins = {
   'ThePrimeagen/refactoring.nvim',
   {
     'mrcjkb/rustaceanvim',
-    version = '^5',
+    version = '^9',
     lazy = false,
   },
 
@@ -236,14 +236,9 @@ local plugins = {
   },
 
   -- ─── Images ─────────────────────────────────────────────────────────
-  {
-    'vhyrro/luarocks.nvim',
-    priority = 1001,
-    opts = { rocks = { "magick" } },
-  },
+  -- la rock "magick" est installée par lazy.nvim (hererocks) via le rockspec d'image.nvim
   {
     '3rd/image.nvim',
-    dependencies = { 'luarocks.nvim' },
     config = function()
       require("image").setup({
         backend = "kitty",

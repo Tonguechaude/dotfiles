@@ -1,6 +1,6 @@
 require('mkdnflow').setup({
   links = {
-    transform_explicit = function(text)
+    transform_on_create = function(text)
       return ''
     end
   }

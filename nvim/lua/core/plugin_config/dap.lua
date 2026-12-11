@@ -1,6 +1,19 @@
 local dap = require("dap")
 local dapui = require("dapui")
 
+-- Adaptateurs de debug installés via mason (rustaceanvim détecte codelldb
+-- automatiquement : mason ajoute ses binaires au PATH)
+local mr = require("mason-registry")
+mr.refresh(function()
+  for _, name in ipairs({ "codelldb" }) do
+    local ok, pkg = pcall(mr.get_package, name)
+    if ok and not pkg:is_installed() then
+      vim.notify("mason: installation de " .. name)
+      pkg:install()
+    end
+  end
+end)
+
 dapui.setup()
 require("nvim-dap-virtual-text").setup()
 

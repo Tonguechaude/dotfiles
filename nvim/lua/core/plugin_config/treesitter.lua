@@ -1,7 +1,7 @@
 require('nvim-treesitter').install({
   'bash', 'c', 'css', 'devicetree', 'html', 'java', 'javascript', 'json',
   'kconfig', 'lua', 'markdown', 'markdown_inline', 'nix', 'python', 'query',
-  'regex', 'rust', 'toml', 'tsx', 'typescript', 'vim', 'vimdoc', 'yaml', 'zig', 'puppet',
+  'regex', 'rust', 'toml', 'tsx', 'typescript', 'vim', 'vimdoc', 'yaml', 'zig', 'puppet', 'ruby',
 })
 
 -- Highlight + indent (remplace l'ancien highlight.enable/indent.enable)
